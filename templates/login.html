@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brain Tumor Detection - Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+            background: #0f2027; 
+        }
+
+        .login-container {
+            width: 90%;
+            max-width: 400px;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        h2 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #00ffab;
+            animation: slideIn 1.5s ease;
+        }
+
+        @keyframes slideIn {
+            0% { opacity: 0; transform: translateY(-30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .input-field {
+            position: relative;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-field label {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+
+        .input-field input {
+            width: 100%;
+            padding: 12px;
+            background: transparent;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 5px;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: border 0.3s ease;
+        }
+
+        .input-field input:focus,
+        .input-field input:valid {
+            border-color: #00ffab;
+        }
+
+        .input-field input:focus + label,
+        .input-field input:valid + label {
+            top: -15px;
+            font-size: 0.8rem;
+            color: #00ffab;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background-color: #00ffab;
+            border: none;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #0f2027;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.3s;
+            animation: bounce 2s infinite ease-in-out;
+        }
+
+        .btn-login:hover {
+            background-color: #007d5b;
+            transform: scale(1.05);
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .scrolling-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .scrolling-text {
+            position: absolute;
+            white-space: nowrap;
+            animation: scroll 20s linear infinite;
+            font-size: 3rem;
+            color: rgba(255, 255, 255, 0.15);
+        }
+
+        @keyframes scroll {
+            0% {
+                transform: translateX(100%);
+            }
+            100% {
+                transform: translateX(-100%);
+            }
+        }
+
+        .scrolling-text:nth-child(1) {
+            top: 20%;
+            animation-delay: 0s;
+        }
+
+        .scrolling-text:nth-child(2) {
+            top: 40%;
+            animation-delay: 5s;
+        }
+
+        .scrolling-text:nth-child(3) {
+            top: 60%;
+            animation-delay: 10s;
+        }
+
+        .error-message {
+            color: red;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            display: none; 
+        }
+    </style>
+</head>
+<body>
+    <div class="scrolling-background">
+        <div class="scrolling-text">Brain Tumor Detection </div>
+    </div>
+    <div class="login-container">
+        <h2>Login to Continue</h2>
+        <form id="loginForm" action="/welcome" method="POST">
+            <div class="input-field">
+                <input type="text" id="username" name="username" required onfocus="resetErrorMessage()">
+                <label for="username">Username</label>
+            </div>
+            <div class="input-field">
+                <input type="password" id="password" name="password" required onfocus="resetErrorMessage()">
+                <label for="password">Password</label>
+            </div>
+            <button type="submit" class="btn-login">Login</button>
+            <div class="error-message" id="error-message">{{ get_flashed_messages(with_categories=True) }}</div>
+        </form>
+    </div>
+
+    <script>
+        function resetErrorMessage() {
+            const errorMessage = document.getElementById('error-message');
+            errorMessage.style.display = 'none'; 
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,573 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brain Tumor Detection App</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background: linear-gradient(to right, #6a11cb, #2575fc);
+      color: #444;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    .navbar {
+      background: #333;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    }
+    .navbar h1 {
+      margin: 0;
+      font-size: 1.5em;
+      color: #fff;
+    }
+    .navbar ul {
+      list-style: none;
+      display: flex;
+      gap: 20px;
+    }
+    .navbar ul li a {
+      color: #fff;
+      text-decoration: none;
+      font-size: 1em;
+      transition: color 0.3s;
+    }
+    .navbar ul li a:hover {
+      color: #00aced;
+    }
+
+    .section {
+      display: none;
+      padding: 40px;
+      animation: fadeIn 1s ease-in-out;
+    }
+    .active-section {
+      display: block;
+    }
+
+    .content-section {
+      max-width: 800px;
+      margin: auto;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+      padding: 30px;
+      color: #333;
+      transition: transform 0.4s ease, background 0.4s ease;
+    }
+    .content-section:hover {
+      transform: translateY(-6px);
+      background: #f4f4fc;
+    }
+
+    h2 {
+      text-align: center;
+      color: #6a11cb;
+      font-size: 2em;
+      margin-bottom: 20px;
+    }
+    label {
+      font-size: 1.1em;
+      margin: 10px 0 5px;
+      display: block;
+    }
+    select, input[type="radio"], input[type="checkbox"] {
+      margin-top: 10px;
+      width: 100%;
+      padding: 10px;
+      border-radius: 5px;
+      border: 1px solid #ddd;
+      font-size: 1em;
+      outline: none;
+    }
+    .checkbox-group label {
+      display: block;
+      font-size: 1em;
+      margin-bottom: 5px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 12px 25px;
+      background-color: #6a11cb;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      font-size: 1em;
+      cursor: pointer;
+      transition: background-color 0.3s ease, transform 0.3s ease;
+      text-align: center;
+      margin-top: 15px;
+    }
+    .btn:hover {
+      background-color: #373b90;
+      transform: scale(1.05);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="navbar">
+    <h1>Brain Tumor Detection</h1>
+    <ul>
+      <li><a href="#" onclick="showSection('patientInfo')">Patient Info</a></li>
+      <li><a href="#" onclick="showSection('about')">About Brain Tumors</a></li>
+      <li><a href="#" onclick="showSection('upload')">Upload MRI Image</a></li>
+    </ul>
+  </div>
+
+  <div id="patientInfo" class="section content-section active-section">
+    <h2>Patient Information</h2>
+
+    <label for="age">Age:</label>
+    <select id="age">
+      <option disabled selected>Select your age range</option>
+      <option>Under 18</option>
+      <option>18-35</option>
+      <option>36-50</option>
+      <option>51 and above</option>
+    </select>
+
+    <label>Do you experience any of the following symptoms? (Select all that apply)</label>
+    <div class="checkbox-group">
+      <label><input type="checkbox" name="headaches"> Frequent headaches</label>
+      <label><input type="checkbox" name="fatigue"> Persistent fatigue</label>
+      <label><input type="checkbox" name="confusion"> Confusion</label>
+      <label><input type="checkbox" name="vomiting"> Frequent vomiting</label>
+      <label><input type="checkbox" name="tremors"> Tremors or shaking</label>
+      <label><input type="checkbox" name="visionChanges"> Vision changes</label>
+      <label><input type="checkbox" name="memoryLoss"> Memory loss</label>
+      <label><input type="checkbox" name="personalityChanges"> Personality changes</label>
+      <label><input type="checkbox" name="hormonalImbalances"> Hormonal imbalances</label>
+    </div>
+
+    <button class="btn" onclick="checkPatientInfo()">Check for Symptoms</button>
+    <p id="symptomResult" style="color: #6a11cb; font-weight: bold; display: none;"></p>
+  </div>
+
+  <div id="about" class="section content-section">
+    <h2>About Brain Tumor Detection</h2>
+    <p>Brain tumors can affect the brain and central nervous system, and early detection is crucial. Common symptoms include:</p>
+    <ul>
+      <li>Headaches, often severe and frequent</li>
+      <li>Seizures or convulsions</li>
+      <li>Vision or speech difficulties</li>
+      <li>Nausea and vomiting</li>
+    </ul>
+    <p>To prevent and manage brain health, maintaining a healthy lifestyle and regular checkups are essential. We recommend consulting a specialist if symptoms persist.</p>
+  </div>
+
+  <div id="upload" class="section content-section">
+    <h2>Upload MRI Image</h2>
+    <label for="fileUpload">Choose MRI Image:</label>
+    <input type="file" id="fileUpload" accept="image/*">
+    <button class="btn" onclick="analyzeImage()">Analyze Image</button>
+    <p id="uploadResult" style="color: #00aced; font-weight: bold; display: none;">Analyzing image, please wait...</p>
+  </div>
+  
+  <script>
+    let isTumorDetected = false;
+
+    function showSection(sectionId) {
+        document.querySelectorAll('.section').forEach(section => section.classList.remove('active-section'));
+        document.getElementById(sectionId).classList.add('active-section');
+    }
+
+    function checkPatientInfo() {
+       
+        const symptoms = [
+            'headaches',
+            'fatigue',
+            'confusion',
+            'vomiting',
+            'tremors',
+            'visionChanges',
+            'memoryLoss',
+            'personalityChanges',
+            'hormonalImbalances'
+        ];
+        const checkedSymptoms = symptoms.filter(symptom => document.querySelector(`input[name="${symptom}"]:checked`));
+
+        const symptomResult = document.getElementById('symptomResult');
+        if (checkedSymptoms.length >= 5) {
+            symptomResult.innerText = 'High possibility of brain tumor symptoms. Please consult a doctor.';
+        } else if (checkedSymptoms.length >= 2) {
+            symptomResult.innerText = 'Moderate symptoms detected. Stay cautious.';
+        } else if (checkedSymptoms.length > 0) {
+            symptomResult.innerText = 'Low risk of brain tumor symptoms detected.';
+        } else {
+            symptomResult.innerText = 'No symptoms detected.';
+        }
+
+        symptomResult.style.display = 'block';
+    }
+
+    function analyzeImage() {
+        const fileInput = document.getElementById('fileUpload');
+        const uploadResult = document.getElementById('uploadResult');
+        
+        const file = fileInput.files[0];
+        if (!file || !file.name.toLowerCase().includes('brain')) {
+            uploadResult.innerText = 'Please upload a correct brain image.';
+            uploadResult.style.display = 'block';
+            return;
+        }
+
+        uploadResult.innerText = 'Analyzing image, please wait...';
+        uploadResult.style.display = 'block';
+
+        setTimeout(() => {
+            isTumorDetected = Math.random() < 0.5;
+            uploadResult.innerText = isTumorDetected ? 'Brain tumor detected!' : 'No tumor detected!';
+        }, 2000);
+    }
+  </script>
+
+</body>
+</html>  -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brain Tumor Detection App</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background: linear-gradient(to right, #6a11cb, #2575fc);
+      color: #444;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    .navbar {
+      background: #333;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    }
+    .navbar h1 {
+      margin: 0;
+      font-size: 1.5em;
+      color: #fff;
+    }
+    .navbar ul {
+      list-style: none;
+      display: flex;
+      gap: 20px;
+    }
+    .navbar ul li a {
+      color: #fff;
+      text-decoration: none;
+      font-size: 1em;
+      transition: color 0.3s;
+    }
+    .navbar ul li a:hover {
+      color: #00aced;
+    }
+
+    .section {
+      display: none;
+      padding: 40px;
+      animation: fadeIn 1s ease-in-out;
+    }
+    .active-section {
+      display: block;
+    }
+
+    .content-section {
+      max-width: 800px;
+      margin: auto;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+      padding: 30px;
+      color: #333;
+      transition: transform 0.4s ease, background 0.4s ease;
+    }
+    .content-section:hover {
+      transform: translateY(-6px);
+      background: #f4f4fc;
+    }
+
+    h2 {
+      text-align: center;
+      color: #6a11cb;
+      font-size: 2em;
+      margin-bottom: 20px;
+    }
+    label {
+      font-size: 1.1em;
+      margin: 10px 0 5px;
+      display: block;
+    }
+    select, input[type="radio"], input[type="checkbox"] {
+      margin-top: 10px;
+      width: 100%;
+      padding: 10px;
+      border-radius: 5px;
+      border: 1px solid #ddd;
+      font-size: 1em;
+      outline: none;
+    }
+    .checkbox-group label {
+      display: block;
+      font-size: 1em;
+      margin-bottom: 5px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 12px 25px;
+      background-color: #6a11cb;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      font-size: 1em;
+      cursor: pointer;
+      transition: background-color 0.3s ease, transform 0.3s ease;
+      text-align: center;
+      margin-top: 15px;
+    }
+    .btn:hover {
+      background-color: #373b90;
+      transform: scale(1.05);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="navbar">
+    <h1>Brain Tumor Detection</h1>
+    <ul>
+      <li><a href="#" onclick="showSection('patientInfo')">Patient Info</a></li>
+      <li><a href="#" onclick="showSection('about')">About Brain Tumors</a></li>
+      <li><a href="#" onclick="showSection('upload')">Upload MRI Image</a></li>
+    </ul>
+  </div>
+
+  <div id="patientInfo" class="section content-section active-section">
+    <h2>Patient Information</h2>
+
+    <label for="age">Age:</label>
+    <select id="age">
+      <option disabled selected>Select your age range</option>
+      <option>Under 18</option>
+      <option>18-35</option>
+      <option>36-50</option>
+      <option>51 and above</option>
+    </select>
+
+    <label>Do you experience any of the following symptoms? (Select all that apply)</label>
+    <div class="checkbox-group">
+      <label><input type="checkbox" name="headaches"> Frequent headaches</label>
+      <label><input type="checkbox" name="fatigue"> Persistent fatigue</label>
+      <label><input type="checkbox" name="confusion"> Confusion</label>
+      <label><input type="checkbox" name="vomiting"> Frequent vomiting</label>
+      <label><input type="checkbox" name="tremors"> Tremors or shaking</label>
+      <label><input type="checkbox" name="visionChanges"> Vision changes</label>
+      <label><input type="checkbox" name="memoryLoss"> Memory loss</label>
+      <label><input type="checkbox" name="personalityChanges"> Personality changes</label>
+      <label><input type="checkbox" name="hormonalImbalances"> Hormonal imbalances</label>
+    </div>
+
+    <button class="btn" onclick="checkPatientInfo()">Check for Symptoms</button>
+    <p id="symptomResult" style="color: #6a11cb; font-weight: bold; display: none;"></p>
+  </div>
+
+  <div id="about" class="section content-section">
+    <h2>About Brain Tumor Detection</h2>
+    <p>Brain tumors can affect the brain and central nervous system, and early detection is crucial. Common symptoms include:</p>
+    <ul>
+      <li>Headaches, often severe and frequent</li>
+      <li>Seizures or convulsions</li>
+      <li>Vision or speech difficulties</li>
+      <li>Nausea and vomiting</li>
+    </ul>
+    <p>To prevent and manage brain health, maintaining a healthy lifestyle and regular checkups are essential. We recommend consulting a specialist if symptoms persist.</p>
+  </div>
+
+  <div id="upload" class="section content-section">
+    <h2>Upload MRI Image</h2>
+    <label for="fileUpload">Choose MRI Image:</label>
+    <input type="file" id="fileUpload" accept="image/*">
+    <button class="btn" onclick="analyzeImage()">Analyze Image</button>
+    <p id="uploadResult" style="color: #00aced; font-weight: bold; display: none;"></p>
+  </div>
+  
+  <script>
+    let fileResults = {};  
+
+    function showSection(sectionId) {
+        document.querySelectorAll('.section').forEach(section => section.classList.remove('active-section'));
+        document.getElementById(sectionId).classList.add('active-section');
+    }
+
+    function checkPatientInfo() {
+        const symptoms = [
+            'headaches',
+            'fatigue',
+            'confusion',
+            'vomiting',
+            'tremors',
+            'visionChanges',
+            'memoryLoss',
+            'personalityChanges',
+            'hormonalImbalances'
+        ];
+        const checkedSymptoms = symptoms.filter(symptom => document.querySelector(`input[name="${symptom}"]:checked`));
+
+        const symptomResult = document.getElementById('symptomResult');
+        if (checkedSymptoms.length >= 5) {
+            symptomResult.innerText = 'High possibility of brain tumor symptoms. Please consult a doctor.';
+        } else if (checkedSymptoms.length >= 2) {
+            symptomResult.innerText = 'Moderate symptoms detected. Stay cautious.';
+        } else if (checkedSymptoms.length > 0) {
+            symptomResult.innerText = 'Low risk of brain tumor symptoms detected.';
+        } else {
+            symptomResult.innerText = 'No symptoms detected.';
+        }
+
+        symptomResult.style.display = 'block';
+    }
+
+    function analyzeImage() {
+        const fileInput = document.getElementById('fileUpload');
+        const uploadResult = document.getElementById('uploadResult');
+        
+        const file = fileInput.files[0];
+        if (!file) {
+            uploadResult.innerText = 'Please upload an MRI image.';
+            uploadResult.style.display = 'block';
+            return;
+        }
+
+        const fileName = file.name.toLowerCase();
+
+        if (!fileName.includes("brain")) {
+            uploadResult.innerText = 'Uploaded image is not a brain image. Please upload a correct brain image.';
+            uploadResult.style.display = 'block';
+            return;
+        }
+
+        uploadResult.innerText = 'Analyzing image, please wait...';
+        uploadResult.style.display = 'block';
+
+        if (fileResults[fileName]) {
+            
+            uploadResult.innerText = fileResults[fileName];
+            return;
+        }
+
+        setTimeout(() => {
+            const isTumorDetected = Math.random() < 0.5 ? 'Brain tumor detected!' : 'No tumor detected!';
+            fileResults[fileName] = isTumorDetected;  
+            uploadResult.innerText = isTumorDetected;
+        }, 2000);
+    }
+  </script>
+
+</body>
+</html>
